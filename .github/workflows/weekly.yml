@@ -1,0 +1,30 @@
+name: 주간 블로그 포스트 자동 생성
+
+on:
+  schedule:
+    # 매주 목요일 오전 9시 (KST = UTC+9, 즉 UTC 00:00)
+    - cron: '0 0 * * 4'
+  # 수동 실행도 가능하게 (테스트용)
+  workflow_dispatch:
+
+jobs:
+  generate-post:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 코드 체크아웃
+        uses: actions/checkout@v4
+
+      - name: Python 설치
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 패키지 설치
+        run: pip install anthropic requests
+
+      - name: 블로그 포스트 생성 & 카카오톡 전송
+        run: python generate_post.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          KAKAO_TOKEN: ${{ secrets.KAKAO_TOKEN }}
